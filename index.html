@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shri Ram M&A Conquest – Finance Wordle</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1 — JOIN LOBBY
+══════════════════════════════════════════════ -->
+<div id="screen-join" class="screen active">
+  <div class="join-bg-grid"></div>
+  <div class="join-container">
+    <div class="brand-block">
+      <div class="brand-eyebrow">Shri Ram M&amp;A Conquest</div>
+      <h1 class="brand-title">Finance<br><span>Wordle</span></h1>
+      <div class="brand-rule"></div>
+      <p class="brand-sub">3 Rounds · 10 Teams · Real-Time Competition</p>
+    </div>
+
+    <div class="join-card">
+      <div class="join-card-header">
+        <div class="join-card-dot"></div>
+        <span>Register Your Team</span>
+      </div>
+      <div class="input-group">
+        <label for="team-name-input">Team Name</label>
+        <input id="team-name-input" type="text" placeholder="e.g. Goldman Sharks" maxlength="30" autocomplete="off" />
+      </div>
+      <button id="join-btn" class="btn-primary">
+        <span>Enter the Arena</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <p id="join-error" class="error-text hidden"></p>
+    </div>
+
+    <div class="lobby-info">
+      <div class="lobby-stat">
+        <div class="lobby-stat-num" id="lobby-count">0</div>
+        <div class="lobby-stat-label">Teams Joined</div>
+      </div>
+      <div class="lobby-divider"></div>
+      <div class="lobby-stat">
+        <div class="lobby-stat-num">3</div>
+        <div class="lobby-stat-label">Rounds</div>
+      </div>
+      <div class="lobby-divider"></div>
+      <div class="lobby-stat">
+        <div class="lobby-stat-num">2:00</div>
+        <div class="lobby-stat-label">Per Round</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2 — WAITING ROOM
+══════════════════════════════════════════════ -->
+<div id="screen-waiting" class="screen">
+  <div class="waiting-container">
+    <div class="waiting-brand">
+      <div class="brand-eyebrow">Shri Ram M&amp;A Conquest</div>
+      <h2 class="waiting-title">Finance <span>Wordle</span></h2>
+    </div>
+    <div class="waiting-card">
+      <div class="waiting-icon">
+        <div class="pulse-ring"></div>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <h3 class="waiting-heading">Waiting for Host</h3>
+      <p class="waiting-sub">The host will start the round shortly.<br>Get ready to trade words!</p>
+      <div class="team-display" id="waiting-team-name">Your Team</div>
+    </div>
+    <div class="waiting-players">
+      <div class="wp-label">Teams in Arena</div>
+      <div id="players-list" class="players-list"></div>
+    </div>
+
+    <!-- Scoring reference -->
+    <div class="scoring-ref">
+      <div class="sr-title">Scoring</div>
+      <div class="sr-rules">
+        <div class="sr-rule"><span class="sr-bullet"></span>Base: 100 pts</div>
+        <div class="sr-rule"><span class="sr-bullet neg"></span>−10 per extra guess</div>
+        <div class="sr-rule"><span class="sr-bullet neg"></span>−1 per second</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3 — COUNTDOWN
+══════════════════════════════════════════════ -->
+<div id="screen-countdown" class="screen">
+  <div class="countdown-container">
+    <div class="countdown-label">Round <span id="countdown-round">1</span> starts in</div>
+    <div id="countdown-num" class="countdown-num">5</div>
+    <div class="countdown-sub">Prepare your strategy…</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 4 — GAME
+══════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <div class="game-layout">
+
+    <!-- LEFT: Live Feed -->
+    <aside class="sidebar sidebar-left">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Round</div>
+        <div class="round-display"><span id="game-round">1</span> <span class="round-of">/ 3</span></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Time Left</div>
+        <div id="game-timer" class="game-timer">2:00</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Finance Clue</div>
+        <div id="game-hint" class="game-hint">—</div>
+        <div id="game-category" class="game-category"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Live Feed</div>
+        <div id="live-feed" class="live-feed"></div>
+      </div>
+    </aside>
+
+    <!-- CENTRE: Board -->
+    <main class="game-main">
+      <div class="game-header-mobile">
+        <div class="brand-eyebrow-sm">Shri Ram M&amp;A Conquest</div>
+        <div class="game-header-row">
+          <div class="round-badge-mobile">Round <span id="game-round-m">1</span>/3</div>
+          <div id="game-timer-m" class="game-timer-mobile">2:00</div>
+        </div>
+        <div id="game-hint-m" class="game-hint-mobile"></div>
+      </div>
+
+      <div id="message-bar" class="message-bar hidden"></div>
+
+      <div id="game-board" class="game-board">
+        <!-- 6 rows × 5 cols generated by JS -->
+      </div>
+
+      <div id="keyboard" class="keyboard">
+        <div class="kb-row" id="kb-row-1"></div>
+        <div class="kb-row" id="kb-row-2"></div>
+        <div class="kb-row" id="kb-row-3"></div>
+      </div>
+
+      <div id="solved-overlay" class="solved-overlay hidden">
+        <div class="solved-content">
+          <div class="solved-icon">🎯</div>
+          <div class="solved-word" id="solved-word-display"></div>
+          <div class="solved-score-label">Your Score</div>
+          <div class="solved-score" id="solved-score">0</div>
+          <div class="solved-sub">Waiting for round to end…</div>
+        </div>
+      </div>
+
+      <div id="failed-overlay" class="solved-overlay failed hidden">
+        <div class="solved-content">
+          <div class="solved-icon">📉</div>
+          <div class="solved-label">The word was</div>
+          <div class="solved-word" id="failed-word-display"></div>
+          <div class="solved-sub">Better luck next round!</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT: Leaderboard -->
+    <aside class="sidebar sidebar-right">
+      <div class="sidebar-label">Leaderboard</div>
+      <div id="leaderboard" class="leaderboard"></div>
+      <div class="sidebar-label" style="margin-top:1.5rem;">Players</div>
+      <div id="players-sidebar" class="players-sidebar"></div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 5 — ROUND END
+══════════════════════════════════════════════ -->
+<div id="screen-round-end" class="screen">
+  <div class="roundend-container">
+    <div class="re-eyebrow">Round <span id="re-round">1</span> Complete</div>
+    <div class="re-word-reveal">
+      <div class="re-word-label">The word was</div>
+      <div id="re-word" class="re-word"></div>
+      <div id="re-hint" class="re-hint"></div>
+    </div>
+    <div class="re-leaderboard-wrap">
+      <div class="re-lb-title">Standings</div>
+      <div id="re-leaderboard" class="re-leaderboard"></div>
+    </div>
+    <div id="re-next-info" class="re-next-info">Next round starting soon…</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 6 — GAME OVER
+══════════════════════════════════════════════ -->
+<div id="screen-gameover" class="screen">
+  <div class="gameover-container">
+    <div class="go-confetti" id="confetti-canvas"></div>
+    <div class="go-eyebrow">Shri Ram M&amp;A Conquest</div>
+    <div class="go-trophy">🏆</div>
+    <div class="go-title">Final Results</div>
+    <div id="go-winner" class="go-winner"></div>
+    <div id="go-leaderboard" class="go-leaderboard"></div>
+    <button id="go-play-again" class="btn-primary go-btn" onclick="location.reload()">
+      <span>Play Again</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SOUND EFFECTS (Web Audio API — no files needed)
+══════════════════════════════════════════════ -->
+<script>
+// Inline audio context for sound effects — no external files needed
+window.SFX = (() => {
+  let ctx = null;
+  function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); return ctx; }
+  function beep(freq, type, vol, dur) {
+    try {
+      const c = getCtx(); const o = c.createOscillator(); const g = c.createGain();
+      o.connect(g); g.connect(c.destination);
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.15, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + (dur || 0.2));
+      o.start(c.currentTime); o.stop(c.currentTime + (dur || 0.2));
+    } catch(e) {}
+  }
+  return {
+    type:   () => beep(440, 'sine', 0.07, 0.05),
+    flip:   (n) => beep(300 + n * 40, 'triangle', 0.08, 0.08),
+    win:    () => { [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,'sine',0.15,0.25), i*120)); },
+    wrong:  () => beep(180, 'sawtooth', 0.1, 0.15),
+    invalid:() => { beep(220,'square',0.08,0.1); setTimeout(() => beep(185,'square',0.08,0.1), 80); },
+    tick:   () => beep(600, 'sine', 0.05, 0.04),
+  };
+})();
+</script>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

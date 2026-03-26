@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Shri Ram M&A Conquest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy:#050d1a; --navy-2:#0a1628; --navy-3:#0f1e35;
+      --gold:#c9a84c; --gold-l:#f0d98b;
+      --green:#2d8a5e; --green-l:#3baf78;
+      --red:#8b2020; --red-l:#c43030;
+      --white:#f4f1eb; --muted:#5a6a82;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Outfit',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;padding:2rem 1rem;display:flex;flex-direction:column;align-items:center;}
+    h1{font-size:1.6rem;font-weight:700;color:var(--gold-l);margin-bottom:.25rem;}
+    .sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);opacity:.8;margin-bottom:2rem;}
+    .card{background:rgba(15,30,53,.9);border:1px solid rgba(201,168,76,.15);border-radius:12px;padding:1.5rem;width:100%;max-width:480px;margin-bottom:1.25rem;}
+    .card-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+    .field{margin-bottom:1rem;}
+    .field label{display:block;font-size:12px;font-weight:600;color:var(--white);margin-bottom:.4rem;}
+    .field input{width:100%;padding:10px 12px;background:rgba(5,13,26,.7);border:1px solid rgba(201,168,76,.15);border-radius:6px;color:var(--white);font-family:'Outfit',sans-serif;font-size:14px;outline:none;}
+    .field input:focus{border-color:rgba(201,168,76,.5);}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:none;border-radius:7px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;width:100%;margin-bottom:.6rem;}
+    .btn:disabled{opacity:.4;cursor:not-allowed;}
+    .btn-gold{background:var(--gold);color:var(--navy);}
+    .btn-gold:hover:not(:disabled){background:var(--gold-l);}
+    .btn-green{background:var(--green);color:#fff;}
+    .btn-green:hover:not(:disabled){background:var(--green-l);}
+    .btn-red{background:var(--red);color:#fff;}
+    .btn-red:hover:not(:disabled){background:var(--red-l);}
+    .btn-outline{background:transparent;color:var(--gold);border:1px solid rgba(201,168,76,.3);}
+    .btn-outline:hover:not(:disabled){background:rgba(201,168,76,.08);}
+    .status-bar{padding:10px 14px;border-radius:7px;font-size:13px;margin-bottom:.6rem;font-weight:600;text-align:center;}
+    .status-bar.ok{background:rgba(45,138,94,.2);color:var(--green-l);border:1px solid rgba(59,175,120,.3);}
+    .status-bar.err{background:rgba(139,32,32,.2);color:#f08080;border:1px solid rgba(196,48,48,.3);}
+    .status-bar.info{background:rgba(201,168,76,.1);color:var(--gold-l);border:1px solid rgba(201,168,76,.2);}
+    #log{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
+    .log-item{padding:4px 6px;background:rgba(10,22,40,.5);border-radius:4px;border-left:2px solid var(--gold);animation:logIn .2s ease;}
+    @keyframes logIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+    .state-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .state-item{background:rgba(10,22,40,.6);border-radius:7px;padding:.75rem;text-align:center;}
+    .state-val{font-family:'DM Mono',monospace;font-size:1.4rem;color:var(--gold-l);font-weight:500;}
+    .state-label{font-size:11px;color:var(--muted);margin-top:2px;}
+    #players-table{width:100%;border-collapse:collapse;font-size:12px;}
+    #players-table th{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);opacity:.7;padding:4px 8px;text-align:left;border-bottom:1px solid rgba(201,168,76,.1);}
+    #players-table td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.04);}
+  </style>
+</head>
+<body>
+  <h1>🎯 Admin Panel</h1>
+  <div class="sub">Shri Ram M&A Conquest</div>
+
+  <!-- Auth -->
+  <div class="card" id="auth-card">
+    <div class="card-title">Authentication</div>
+    <div class="field">
+      <label>Admin Key</label>
+      <input type="password" id="admin-key" placeholder="Enter admin key…" value="conquest2025" />
+    </div>
+    <button class="btn btn-gold" onclick="connect()">Connect →</button>
+    <div id="auth-status"></div>
+  </div>
+
+  <!-- Game State -->
+  <div class="card" id="state-card" style="display:none">
+    <div class="card-title">Game State</div>
+    <div class="state-grid">
+      <div class="state-item"><div class="state-val" id="s-phase">—</div><div class="state-label">Phase</div></div>
+      <div class="state-item"><div class="state-val" id="s-round">—</div><div class="state-label">Round</div></div>
+      <div class="state-item"><div class="state-val" id="s-teams">0</div><div class="state-label">Teams</div></div>
+      <div class="state-item"><div class="state-val" id="s-done">0</div><div class="state-label">Finished</div></div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="card" id="controls-card" style="display:none">
+    <div class="card-title">Controls</div>
+    <button class="btn btn-green" onclick="adminAction('admin_start')">▶ Start / Countdown</button>
+    <button class="btn btn-gold" onclick="adminAction('admin_next_round')">⏭ Advance to Next Round</button>
+    <button class="btn btn-outline" onclick="adminAction('admin_end_round')">⏹ End Current Round Early</button>
+    <button class="btn btn-red" onclick="adminAction('admin_reset')">🔄 Reset Entire Game</button>
+    <div id="control-status"></div>
+  </div>
+
+  <!-- Players -->
+  <div class="card" id="players-card" style="display:none">
+    <div class="card-title">Connected Teams</div>
+    <table id="players-table">
+      <thead><tr><th>Team</th><th>Score</th><th>Status</th></tr></thead>
+      <tbody id="players-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Log -->
+  <div class="card" id="log-card" style="display:none">
+    <div class="card-title">Event Log</div>
+    <div id="log"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let socket = null;
+    let adminKey = '';
+
+    function connect() {
+      adminKey = document.getElementById('admin-key').value.trim();
+      if (!adminKey) return setStatus('auth-status', 'Enter admin key.', 'err');
+
+      if (socket) { socket.disconnect(); }
+      socket = io();
+
+      socket.on('connect', () => {
+        setStatus('auth-status', '✅ Connected as admin (socket: ' + socket.id + ')', 'ok');
+        document.getElementById('state-card').style.display = '';
+        document.getElementById('controls-card').style.display = '';
+        document.getElementById('players-card').style.display = '';
+        document.getElementById('log-card').style.display = '';
+        // Join as admin observer
+        socket.emit('join', { teamName: '__admin__' });
+        log('Connected.');
+      });
+
+      socket.on('admin_ack', d => { setStatus('control-status', '✅ ' + d.message, 'ok'); log('ACK: ' + d.message); });
+      socket.on('error', d => { setStatus('control-status', '❌ ' + d.message, 'err'); log('ERROR: ' + d.message); });
+
+      socket.on('players_update', d => {
+        document.getElementById('s-teams').textContent = d.count;
+        const tbody = document.getElementById('players-tbody');
+        tbody.innerHTML = d.players.filter(p => p.name !== '__admin__').map(p =>
+          `<tr><td>${esc(p.name)}</td><td>—</td><td>—</td></tr>`
+        ).join('');
+      });
+
+      socket.on('leaderboard_update', d => {
+        const tbody = document.getElementById('players-tbody');
+        const done = d.filter(t => t.solved).length;
+        document.getElementById('s-done').textContent = done;
+        tbody.innerHTML = d.filter(t => t.name !== '__admin__').map(t =>
+          `<tr><td>${esc(t.name)}</td><td>${t.totalScore}</td><td>${t.solved ? '✅ solved' : t.currentGuesses > 0 ? `${t.currentGuesses} guess${t.currentGuesses>1?'es':''}` : '⏳'}</td></tr>`
+        ).join('');
+      });
+
+      socket.on('round_start', d => {
+        document.getElementById('s-phase').textContent = 'playing';
+        document.getElementById('s-round').textContent = d.round + '/3';
+        log(`Round ${d.round} started. Category: ${d.category}`);
+      });
+
+      socket.on('round_end', d => {
+        document.getElementById('s-phase').textContent = 'round_end';
+        log(`Round ${d.round} ended. Word: ${d.word}`);
+      });
+
+      socket.on('game_over', d => {
+        document.getElementById('s-phase').textContent = 'game_over';
+        log('Game over. Winner: ' + (d.leaderboard[0]?.name || '?'));
+      });
+
+      socket.on('game_reset', () => {
+        document.getElementById('s-phase').textContent = 'lobby';
+        document.getElementById('s-round').textContent = '—';
+        log('Game reset.');
+      });
+
+      socket.on('team_finished', d => log(`Finished: ${d.teamName} — ${d.score} pts`));
+      socket.on('first_solve', d => log(`🥇 FIRST SOLVE: ${d.teamName}`));
+      socket.on('disconnect', () => { setStatus('auth-status', '⚠️ Disconnected.', 'err'); log('Disconnected.'); });
+    }
+
+    function adminAction(event) {
+      if (!socket) return setStatus('control-status', 'Not connected.', 'err');
+      socket.emit(event, { adminKey });
+      log('Sent: ' + event);
+    }
+
+    function setStatus(id, msg, type) {
+      const el = document.getElementById(id);
+      el.className = 'status-bar ' + type;
+      el.textContent = msg;
+    }
+
+    function log(msg) {
+      const el = document.getElementById('log');
+      const item = document.createElement('div');
+      item.className = 'log-item';
+      item.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      el.insertBefore(item, el.firstChild);
+      while (el.children.length > 50) el.removeChild(el.lastChild);
+    }
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  </script>
+</body>
+</html>
